@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
   <script>document.documentElement.classList.add("js");</script>
 
   <script type="application/ld+json">
@@ -69,21 +69,26 @@
     <section class="hero" id="home" aria-label="Introduction">
       <div class="hero-glow" aria-hidden="true"></div>
 
-      <p class="hero-kicker">MSc Computer Science Student · Developer · AI Enthusiast</p>
+      <p class="hero-kicker" aria-label="MSc Computer Science Student, Developer, AI Enthusiast">
+        <span class="hero-role" id="heroRole">MSc Computer Science Student · Developer · AI Enthusiast</span>
+      </p>
 
       <h1 class="hero-title">
         <span class="line">HI, I'M</span>
         <span class="line line-name">ANIKET</span>
       </h1>
 
-      <img
-        class="hero-portrait"
-        src="assets/profile-%20passport-size%20img.jpeg"
-        alt="Portrait of Aniket Dhuri"
-        width="1280"
-        height="1280"
-        fetchpriority="high"
-      />
+      <div class="hero-figure">
+        <div class="hero-aura" aria-hidden="true"></div>
+        <img
+          class="hero-portrait"
+          src="assets/portrait-cutout.png"
+          alt="Portrait of Aniket Dhuri"
+          width="987"
+          height="1024"
+          fetchpriority="high"
+        />
+      </div>
 
       <div class="hero-bottom">
         <p class="hero-note">
@@ -532,8 +537,9 @@
     <p class="footer-quote">“Give more than you take. Leave more than you find.”</p>
   </footer>
 
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
