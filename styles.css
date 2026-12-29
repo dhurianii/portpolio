@@ -205,20 +205,41 @@ a {
   letter-spacing: 0.05em;
 }
 
-.hero-portrait {
+.hero-figure {
   position: absolute;
   z-index: 2;
-  bottom: 4%;
+  bottom: 3%;
   left: 50%;
-  transform: translateX(-50%);
-  height: min(58vh, 560px);
-  width: auto;
-  aspect-ratio: 1 / 1;
-  object-fit: contain;
+  transform: translateX(-50%) translate3d(var(--par-x, 0px), var(--par-y, 0px), 0);
   pointer-events: none;
-  /* Cut the photo into a clean circle, inside its dark rim. */
-  clip-path: circle(46.25% at 49.61% 48.36%);
-  filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.5));
+  will-change: transform;
+}
+
+/* Warm glow that sits behind the cut-out photo */
+.hero-aura {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 44%;
+  width: 150%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 138, 69, 0.55), rgba(255, 122, 46, 0.22) 46%, transparent 74%);
+  filter: blur(34px);
+  animation: auraPulse 7s ease-in-out infinite;
+}
+
+.hero-portrait {
+  display: block;
+  height: min(72vh, 660px);
+  width: auto;
+  max-width: none;
+  aspect-ratio: 987 / 1024;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 0 26px rgba(255, 140, 70, 0.32)) drop-shadow(0 22px 46px rgba(0, 0, 0, 0.55));
 }
 
 .hero-bottom {
@@ -808,9 +829,12 @@ a.work-row {
     font-size: clamp(3.4rem, 22vw, 7rem);
   }
 
-  .hero-portrait {
-    height: min(46vh, 400px);
+  .hero-figure {
     bottom: 19%;
+  }
+
+  .hero-portrait {
+    height: min(48vh, 400px);
   }
 
   .hero-bottom {
@@ -852,9 +876,12 @@ a.work-row {
 
 /* Short phone screens: keep the portrait clear of the note and button. */
 @media (max-width: 680px) and (max-height: 720px) {
-  .hero-portrait {
-    height: min(37vh, 290px);
+  .hero-figure {
     bottom: 21%;
+  }
+
+  .hero-portrait {
+    height: min(40vh, 300px);
   }
 }
 
@@ -869,9 +896,19 @@ a.work-row {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes heroPortraitIn {
-  from { opacity: 0; transform: translateX(-50%) translateY(30px) scale(0.94); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+@keyframes figureFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes portraitFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+
+@keyframes auraPulse {
+  0%, 100% { scale: 1; opacity: 0.85; }
+  50% { scale: 1.08; opacity: 1; }
 }
 
 .js .hero-kicker,
@@ -885,7 +922,8 @@ a.work-row {
 .js .hero-kicker { animation-delay: 0.05s; }
 .js .hero-title .line:nth-child(1) { animation-delay: 0.12s; }
 .js .hero-title .line:nth-child(2) { animation-delay: 0.22s; }
-.js .hero-portrait { opacity: 0; animation: heroPortraitIn 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s forwards; }
+.js .hero-figure { opacity: 0; animation: figureFade 1s ease 0.3s forwards; }
+.js .hero-portrait { animation: portraitFloat 7s ease-in-out 1.4s infinite; }
 .js .hero-note { animation-delay: 0.5s; }
 .js .hero-actions { animation-delay: 0.6s; }
 
@@ -1451,9 +1489,12 @@ a.work-row {
     margin-bottom: 12px;
   }
 
-  .hero-portrait {
-    height: min(42vh, 360px);
+  .hero-figure {
     bottom: 22.4%;
+  }
+
+  .hero-portrait {
+    height: min(46vh, 360px);
   }
 
   .hero-actions {
@@ -1517,9 +1558,12 @@ a.work-row {
 
 /* Short phone screens: keep the portrait clear of the note and buttons. */
 @media (max-width: 680px) and (max-height: 720px) {
-  .hero-portrait {
-    height: min(31vh, 240px);
+  .hero-figure {
     bottom: 27.5%;
+  }
+
+  .hero-portrait {
+    height: min(34vh, 260px);
   }
 }
 
@@ -1533,12 +1577,66 @@ a.work-row {
   .js .hero-title .line,
   .js .hero-note,
   .js .hero-actions,
-  .js .hero-portrait {
+  .js .hero-figure {
     opacity: 1;
     animation: none;
   }
 
+  .js .hero-portrait,
+  .hero-aura {
+    animation: none;
+  }
+
   .explore-dot {
+    animation: none;
+  }
+}
+
+/* =====================================================
+   HERO MOTION: rotating role text, glow ball on cursor
+   ===================================================== */
+.hero-role.is-typing::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 0.35em;
+  vertical-align: -0.14em;
+  background: var(--accent);
+  animation: caretBlink 1s steps(1) infinite;
+}
+
+@keyframes caretBlink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 75;
+  width: 260px;
+  height: 260px;
+  margin: -130px 0 0 -130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 160, 95, 0.34) 0%, rgba(255, 122, 46, 0.14) 34%, transparent 66%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  will-change: transform;
+}
+
+.cursor-glow.is-on {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-glow {
+    display: none;
+  }
+
+  .hero-role.is-typing::after {
     animation: none;
   }
 }
