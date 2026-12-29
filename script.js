@@ -45,19 +45,20 @@ const startRoles = () => {
     roleEl.textContent = role.slice(0, charIndex);
     let delay = 55;
     if (deleting) {
-      charIndex -= 1;
-      delay = 26;
       if (charIndex <= 0) {
         deleting = false;
         roleIndex = (roleIndex + 1) % ROLES.length;
+        charIndex = 0;
         delay = 320;
+      } else {
+        charIndex -= 1;
+        delay = 26;
       }
+    } else if (charIndex >= role.length) {
+      deleting = true;
+      delay = 1900;
     } else {
       charIndex += 1;
-      if (charIndex >= ROLES[roleIndex].length) {
-        deleting = true;
-        delay = 1900;
-      }
     }
     setTimeout(tick, delay);
   };
