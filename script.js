@@ -25,6 +25,143 @@ const SITE_CONFIG = {
   },
 };
 
+/* ---------- Hero: rotating role text ---------- */
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const roleEl = document.getElementById("heroRole");
+const ROLES = [
+  "MSc Computer Science Student",
+  "Full-Stack Developer",
+  "AI Enthusiast",
+];
+
+const startRoles = () => {
+  if (!roleEl || reduceMotion.matches) return;
+  roleEl.classList.add("is-typing");
+  let roleIndex = 0;
+  let charIndex = ROLES[0].length;
+  let deleting = true;
+  const tick = () => {
+    const role = ROLES[roleIndex];
+    roleEl.textContent = role.slice(0, charIndex);
+    let delay = 55;
+    if (deleting) {
+      charIndex -= 1;
+      delay = 26;
+      if (charIndex <= 0) {
+        deleting = false;
+        roleIndex = (roleIndex + 1) % ROLES.length;
+        delay = 320;
+      }
+    } else {
+      charIndex += 1;
+      if (charIndex >= ROLES[roleIndex].length) {
+        deleting = true;
+        delay = 1900;
+      }
+    }
+    setTimeout(tick, delay);
+  };
+  setTimeout(tick, 1900);
+};
+startRoles();
+
+/* ---------- Hero: float, pointer and scroll parallax ---------- */
+const heroEl = document.getElementById("home");
+const figureEl = document.querySelector(".hero-figure");
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+if (figureEl && !reduceMotion.matches && heroEl) {
+  const maxX = 10;
+  const maxY = 8;
+  let pointerX = 0;
+  let pointerY = 0;
+  let scrollOffset = 0;
+  let x = 0;
+  let y = 0;
+  let running = false;
+
+  const draw = () => {
+    const targetX = pointerX;
+    const targetY = pointerY + scrollOffset;
+    x += (targetX - x) * 0.08;
+    y += (targetY - y) * 0.08;
+    figureEl.style.setProperty("--par-x", `${x.toFixed(2)}px`);
+    figureEl.style.setProperty("--par-y", `${y.toFixed(2)}px`);
+    if (Math.abs(targetX - x) > 0.05 || Math.abs(targetY - y) > 0.05) {
+      requestAnimationFrame(draw);
+    } else {
+      running = false;
+    }
+  };
+  const kick = () => {
+    if (!running) {
+      running = true;
+      requestAnimationFrame(draw);
+    }
+  };
+
+  if (finePointer) {
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        const rect = heroEl.getBoundingClientRect();
+        const nx = (event.clientX - rect.width / 2) / (rect.width / 2);
+        const ny = (event.clientY - rect.height / 2) / (rect.height / 2);
+        pointerX = Math.max(-1, Math.min(1, nx)) * maxX;
+        pointerY = Math.max(-1, Math.min(1, ny)) * maxY;
+        kick();
+      },
+      { passive: true }
+    );
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      // The photo drifts up a little slower than the page while you scroll away.
+      scrollOffset = Math.min(window.scrollY, 900) * 0.1;
+      kick();
+    },
+    { passive: true }
+  );
+}
+
+/* ---------- Glow ball that follows the cursor ---------- */
+const glowEl = document.getElementById("cursorGlow");
+if (glowEl && !reduceMotion.matches && finePointer) {
+  let tx = window.innerWidth / 2;
+  let ty = window.innerHeight / 2;
+  let gx = tx;
+  let gy = ty;
+  let glowRunning = false;
+
+  const glowDraw = () => {
+    gx += (tx - gx) * 0.12;
+    gy += (ty - gy) * 0.12;
+    glowEl.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+    if (Math.abs(tx - gx) > 0.3 || Math.abs(ty - gy) > 0.3) {
+      requestAnimationFrame(glowDraw);
+    } else {
+      glowRunning = false;
+    }
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      tx = event.clientX;
+      ty = event.clientY;
+      glowEl.classList.add("is-on");
+      if (!glowRunning) {
+        glowRunning = true;
+        requestAnimationFrame(glowDraw);
+      }
+    },
+    { passive: true }
+  );
+  document.addEventListener("mouseleave", () => glowEl.classList.remove("is-on"));
+}
+
 /* ---------- Top bar ---------- */
 const topbar = document.getElementById("topbar");
 const onScroll = () => {
